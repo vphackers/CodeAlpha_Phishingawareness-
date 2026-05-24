@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Phishing Awareness Training — CodeAlpha</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#E8303A;--red-dim:#7a1a1f;--red-glow:#e8303a44;
+  --amber:#F5A623;--green:#27AE60;--blue:#2D9CDB;
+  --bg:#0A0C0F;--bg2:#111418;--bg3:#181C22;--bg4:#1E232B;
+  --border:#2a2f3a;--border2:#353c4a;
+  --text:#F0F2F5;--text2:#9BA3B2;--text3:#5C6470;
+  --font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;
+  --radius:12px;--radius-lg:20px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:16px;line-height:1.65;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.4}
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:var(--red);z-index:999;transition:width .4s ease;width:0%}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;background:rgba(10,12,15,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:var(--font-head);font-weight:800;font-size:17px;color:var(--text);display:flex;align-items:center;gap:8px}
+.nav-logo span{color:var(--red)}
+.nav-badge{font-size:11px;background:var(--red);color:#fff;padding:3px 10px;border-radius:20px;font-weight:600;letter-spacing:.04em}
+.nav-links{display:flex;gap:4px}
+.nav-links a{font-size:13px;color:var(--text2);text-decoration:none;padding:6px 12px;border-radius:8px;transition:.2s}
+.nav-links a:hover{color:var(--text);background:var(--bg3)}
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:120px 24px 80px;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 30%,rgba(232,48,58,.12) 0%,transparent 70%);pointer-events:none}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:40px 40px;opacity:.25;pointer-events:none}
+.hero-inner{position:relative;max-width:760px}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--red);border:1px solid var(--red-dim);padding:6px 16px;border-radius:20px;margin-bottom:28px;font-weight:600}
+.hero-eyebrow::before{content:'';width:6px;height:6px;background:var(--red);border-radius:50%;animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+h1.hero-title{font-family:var(--font-head);font-size:clamp(38px,7vw,72px);font-weight:800;line-height:1.05;letter-spacing:-.03em;margin-bottom:20px}
+h1.hero-title em{font-style:normal;color:var(--red)}
+.hero-sub{font-size:18px;color:var(--text2);max-width:520px;margin:0 auto 40px;font-weight:300}
+.hero-cta{display:inline-flex;align-items:center;gap:10px;background:var(--red);color:#fff;font-family:var(--font-head);font-weight:700;font-size:15px;padding:14px 28px;border-radius:var(--radius);text-decoration:none;border:none;cursor:pointer;transition:.2s;letter-spacing:.02em}
+.hero-cta:hover{background:#c9242d;transform:translateY(-2px)}
+.hero-stats{display:flex;justify-content:center;gap:40px;margin-top:60px;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-num{font-family:var(--font-head);font-size:32px;font-weight:800;color:var(--red)}
+.stat-label{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+section{padding:90px 24px;max-width:900px;margin:0 auto;position:relative}
+.section-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--red);font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.section-label::before{content:'';display:block;width:24px;height:2px;background:var(--red)}
+h2.section-title{font-family:var(--font-head);font-size:clamp(26px,4vw,40px);font-weight:800;line-height:1.1;letter-spacing:-.02em;margin-bottom:16px}
+h2.section-title span{color:var(--red)}
+.section-intro{font-size:17px;color:var(--text2);max-width:600px;margin-bottom:48px;font-weight:300}
+.divider{border:none;border-top:1px solid var(--border);margin:0}
+.cards{display:grid;gap:16px}
+.cards-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.cards-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;transition:.25s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:.3s}
+.card:hover{border-color:var(--border2);transform:translateY(-3px)}
+.card:hover::before{transform:scaleX(1)}
+.card-icon{width:44px;height:44px;border-radius:10px;background:var(--red-dim);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:16px}
+.card h3{font-family:var(--font-head);font-size:17px;font-weight:700;margin-bottom:8px}
+.card p{font-size:14px;color:var(--text2);line-height:1.6}
+.warn-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px 28px;display:flex;gap:20px;align-items:flex-start;transition:.2s}
+.warn-card:hover{border-color:var(--red-dim);background:var(--bg3)}
+.warn-icon{font-size:28px;flex-shrink:0;margin-top:2px}
+.warn-body h3{font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:6px}
+.warn-body p{font-size:14px;color:var(--text2);line-height:1.6}
+.warn-tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-top:10px}
+.tag-high{background:rgba(232,48,58,.15);color:var(--red);border:1px solid var(--red-dim)}
+.tag-med{background:rgba(245,166,35,.12);color:var(--amber);border:1px solid rgba(245,166,35,.3)}
+.email-demo{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-top:32px}
+.email-header{background:var(--bg3);padding:16px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.email-dots{display:flex;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%}
+.dot-r{background:#E8303A}.dot-y{background:#F5A623}.dot-g{background:#27AE60}
+.email-title-bar{font-size:13px;color:var(--text3);margin-left:8px}
+.email-body{padding:28px}
+.email-field{display:flex;gap:12px;margin-bottom:8px;font-size:14px}
+.email-field-label{color:var(--text3);min-width:50px;font-size:13px}
+.email-field-val{color:var(--text2)}
+.email-field-val.sus{color:var(--red);font-weight:500}
+.email-divider{border:none;border-top:1px solid var(--border);margin:16px 0}
+.email-content{font-size:15px;line-height:1.7}
+.sus-highlight{background:rgba(232,48,58,.12);border-bottom:2px solid var(--red);cursor:pointer;position:relative;border-radius:2px;padding:0 2px;transition:.2s}
+.sus-highlight:hover{background:rgba(232,48,58,.25)}
+.red-btn{display:inline-block;background:var(--red);color:#fff;padding:10px 24px;border-radius:8px;font-weight:600;font-size:14px;margin-top:16px;text-decoration:none;cursor:default}
+.annotation{display:none;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#1a0508;border:1px solid var(--red-dim);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--red);white-space:nowrap;z-index:10;pointer-events:none;font-weight:500}
+.sus-highlight:hover .annotation{display:block}
+.email-legend{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:12px;color:var(--text3);padding:10px 14px;background:var(--bg3);border-radius:8px;border:1px solid var(--border)}
+.legend-dot{width:10px;height:10px;background:rgba(232,48,58,.4);border-bottom:2px solid var(--red);flex-shrink:0}
+.url-checker{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:32px;margin-top:32px}
+.url-checker h3{font-family:var(--font-head);font-size:20px;font-weight:700;margin-bottom:8px}
+.url-checker p{font-size:14px;color:var(--text2);margin-bottom:24px}
+.url-input-row{display:flex;gap:10px;flex-wrap:wrap}
+.url-input{flex:1;min-width:200px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:12px 16px;color:var(--text);font-family:var(--font-body);font-size:14px;outline:none;transition:.2s}
+.url-input:focus{border-color:var(--red);box-shadow:0 0 0 3px var(--red-glow)}
+.url-check-btn{background:var(--red);color:#fff;border:none;border-radius:var(--radius);padding:12px 24px;font-family:var(--font-head);font-weight:700;font-size:14px;cursor:pointer;transition:.2s;white-space:nowrap}
+.url-check-btn:hover{background:#c9242d}
+.url-result{margin-top:20px;padding:16px 20px;border-radius:var(--radius);display:none;font-size:14px;line-height:1.6}
+.url-result.danger{background:rgba(232,48,58,.1);border:1px solid var(--red-dim);color:var(--red)}
+.url-result.safe{background:rgba(39,174,96,.1);border:1px solid rgba(39,174,96,.3);color:var(--green)}
+.url-result.warn{background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.3);color:var(--amber)}
+.result-title{font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:6px}
+.url-examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.url-chip{font-size:12px;background:var(--bg3);border:1px solid var(--border);padding:5px 12px;border-radius:20px;cursor:pointer;color:var(--text2);transition:.2s;font-family:monospace}
+.url-chip:hover{border-color:var(--border2);color:var(--text)}
+.tactic-grid{display:grid;gap:12px}
+.tactic{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;cursor:pointer;transition:.2s}
+.tactic:hover{border-color:var(--border2);background:var(--bg3)}
+.tactic-num{font-family:var(--font-head);font-size:28px;font-weight:800;color:var(--red);opacity:.4;min-width:36px}
+.tactic-text h3{font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:4px}
+.tactic-text p{font-size:13px;color:var(--text2)}
+.tactic-arrow{color:var(--text3);font-size:20px;transition:.2s}
+.tactic:hover .tactic-arrow{color:var(--red);transform:translateX(4px)}
+.tactic-detail{display:none;padding:16px 24px 20px;background:var(--bg3);border-top:1px solid var(--border);font-size:14px;color:var(--text2);line-height:1.7;grid-column:1/-1}
+.tactic-detail.open{display:block}
+.tactic.open{border-color:var(--red-dim)}
+.checklist{display:grid;gap:10px}
+.check-item{display:flex;gap:14px;align-items:flex-start;padding:16px 20px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:.2s;user-select:none}
+.check-item:hover{border-color:var(--border2)}
+.check-item.checked{border-color:rgba(39,174,96,.4);background:rgba(39,174,96,.05)}
+.check-box{width:22px;height:22px;border-radius:6px;border:2px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.2s;margin-top:1px}
+.check-item.checked .check-box{background:var(--green);border-color:var(--green)}
+.check-mark{display:none;color:#fff;font-size:13px;font-weight:700}
+.check-item.checked .check-mark{display:block}
+.check-content h4{font-size:15px;font-weight:500;margin-bottom:3px}
+.check-content p{font-size:13px;color:var(--text2)}
+.check-progress{margin-bottom:24px}
+.check-progress-bar{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;margin-top:8px}
+.check-progress-fill{height:100%;background:var(--green);border-radius:3px;transition:width .4s ease;width:0%}
+.check-progress-label{font-size:13px;color:var(--text2)}
+.example-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.tab-btn{font-size:13px;padding:8px 18px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;transition:.2s;font-family:var(--font-body)}
+.tab-btn:hover{border-color:var(--border2);color:var(--text)}
+.tab-btn.active{background:var(--red);border-color:var(--red);color:#fff}
+.example-content{display:none}
+.example-content.active{display:block}
+.example-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.example-card-header{background:var(--bg3);padding:14px 20px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text3)}
+.example-card-body{padding:24px}
+.red-flags{margin-top:20px}
+.red-flags h4{font-family:var(--font-head);font-size:14px;font-weight:700;color:var(--red);margin-bottom:12px;text-transform:uppercase;letter-spacing:.06em}
+.flag-list{display:grid;gap:8px}
+.flag-item{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--text2)}
+.flag-item::before{content:'⚠';flex-shrink:0;color:var(--red)}
+.quiz-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:36px;text-align:center}
+.quiz-box h3{font-family:var(--font-head);font-size:24px;font-weight:800;margin-bottom:12px}
+.quiz-box p{color:var(--text2);font-size:15px;margin-bottom:32px;max-width:480px;margin-left:auto;margin-right:auto}
+.quiz-questions-preview{text-align:left;margin-bottom:32px;display:grid;gap:10px}
+.quiz-q{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;font-size:14px;display:flex;gap:12px;align-items:flex-start}
+.quiz-q-num{color:var(--red);font-weight:700;font-family:var(--font-head);flex-shrink:0}
+.quiz-link{display:inline-flex;align-items:center;gap:10px;background:var(--red);color:#fff;font-family:var(--font-head);font-weight:700;font-size:15px;padding:14px 32px;border-radius:var(--radius);text-decoration:none;transition:.2s}
+.quiz-link:hover{background:#c9242d;transform:translateY(-2px)}
+footer{border-top:1px solid var(--border);padding:40px 24px;text-align:center;color:var(--text3);font-size:13px}
+footer strong{color:var(--text2)}
+.footer-links{display:flex;justify-content:center;gap:24px;margin-bottom:16px;flex-wrap:wrap}
+.footer-links a{color:var(--text3);text-decoration:none;font-size:13px;transition:.2s}
+.footer-links a:hover{color:var(--red)}
+.fade-up{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}
+.fade-up.visible{opacity:1;transform:translateY(0)}
+@media(max-width:640px){nav{padding:12px 16px}.nav-links{display:none}section{padding:60px 16px}.hero{padding:100px 16px 60px}.hero-stats{gap:24px}.url-input-row{flex-direction:column}}
+</style>
+</head>
+<body>
+<div id="progress-bar"></div>
+<nav>
+  <div class="nav-logo">🎣 <span>Phish</span>Guard <span class="nav-badge">CodeAlpha</span></div>
+  <div class="nav-links">
+    <a href="#what-is">What is Phishing</a>
+    <a href="#recognize">Recognize It</a>
+    <a href="#tactics">Tactics</a>
+    <a href="#examples">Examples</a>
+    <a href="#protect">Protect Yourself</a>
+    <a href="#quiz">Quiz</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Phishing Awareness Training</div>
+    <h1 class="hero-title">Don't Take The<br/><em>Bait.</em></h1>
+    <p class="hero-sub">Learn how cybercriminals steal your data through deception — and exactly how to stop them.</p>
+    <button class="hero-cta" onclick="document.getElementById('what-is').scrollIntoView({behavior:'smooth'})">
+      Start Training
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    </button>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">3.4B</div><div class="stat-label">phishing emails per day</div></div>
+      <div class="stat"><div class="stat-num">90%</div><div class="stat-label">of breaches start with phishing</div></div>
+      <div class="stat"><div class="stat-num">$44B</div><div class="stat-label">lost to phishing in 2023</div></div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider"/>
+
+<section id="what-is">
+  <div class="section-label">Module 01</div>
+  <h2 class="section-title">What is <span>Phishing?</span></h2>
+  <p class="section-intro">Phishing is a cyberattack where criminals impersonate trusted people or organizations to trick you into revealing sensitive information.</p>
+  <div class="cards cards-3 fade-up">
+    <div class="card"><div class="card-icon">🎣</div><h3>The Hook</h3><p>Attacker sends a fake email, message, or link that looks legitimate — like it's from your bank, Google, or your boss.</p></div>
+    <div class="card"><div class="card-icon">😨</div><h3>The Pressure</h3><p>The message creates urgency or fear — "Your account will be suspended!" — forcing you to act without thinking carefully.</p></div>
+    <div class="card"><div class="card-icon">🔑</div><h3>The Steal</h3><p>You click the link, enter your password on a fake site, and the attacker captures your credentials, credit card, or personal data.</p></div>
+  </div>
+  <div style="margin-top:40px" class="fade-up">
+    <div class="section-label">Types of Phishing</div>
+    <div class="cards cards-2" style="margin-top:20px">
+      <div class="warn-card"><div class="warn-icon">📧</div><div class="warn-body"><h3>Email Phishing</h3><p>Mass emails pretending to be banks, social media, or services like Netflix. Cast to thousands hoping someone bites.</p><span class="warn-tag tag-high">Most Common</span></div></div>
+      <div class="warn-card"><div class="warn-icon">🎯</div><div class="warn-body"><h3>Spear Phishing</h3><p>Highly targeted attack on a specific person. Attacker researches you first — knows your name, company, and colleagues.</p><span class="warn-tag tag-high">Most Dangerous</span></div></div>
+      <div class="warn-card"><div class="warn-icon">🐋</div><div class="warn-body"><h3>Whaling</h3><p>Spear phishing aimed at executives (CEOs, CFOs). Goal is usually wire transfers or access to company systems.</p><span class="warn-tag tag-high">High Damage</span></div></div>
+      <div class="warn-card"><div class="warn-icon">📱</div><div class="warn-body"><h3>Smishing &amp; Vishing</h3><p>Smishing = phishing via SMS. Vishing = phishing via phone call. "Your parcel is held, click here" is a classic smishing example.</p><span class="warn-tag tag-med">Growing Fast</span></div></div>
+      <div class="warn-card"><div class="warn-icon">🌐</div><div class="warn-body"><h3>Clone Phishing</h3><p>Attacker clones a real email you received, swaps links with malicious ones, and resends it as an "update".</p><span class="warn-tag tag-med">Sneaky</span></div></div>
+      <div class="warn-card"><div class="warn-icon">☎️</div><div class="warn-body"><h3>Pharming</h3><p>Redirects you from a real website URL to a fake one without you noticing — even if you typed the address correctly.</p><span class="warn-tag tag-med">Advanced</span></div></div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<section id="recognize">
+  <div class="section-label">Module 02</div>
+  <h2 class="section-title">Recognize a <span>Phishing Email</span></h2>
+  <p class="section-intro">Hover over the highlighted text in the email below to see exactly what makes it suspicious.</p>
+  <div class="email-demo fade-up">
+    <div class="email-header">
+      <div class="email-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <div class="email-title-bar">📬 Inbox — Mail Client</div>
+    </div>
+    <div class="email-body">
+      <div class="email-field"><span class="email-field-label">From:</span><span class="email-field-val sus">security-noreply@paypa1-accounts.com<br/><span style="font-size:11px;font-weight:400;color:var(--red)">"PayPal" but domain is paypa<b>1</b>-accounts.com — number 1 not letter l</span></span></div>
+      <div class="email-field"><span class="email-field-label">To:</span><span class="email-field-val">you@gmail.com</span></div>
+      <div class="email-field"><span class="email-field-label">Subject:</span><span class="email-field-val sus">⚠️ URGENT: Your account has been limited — Action required within 24 hours</span></div>
+      <hr class="email-divider"/>
+      <div class="email-content">
+        <p>Dear <span class="sus-highlight">Valued Customer<span class="annotation">🚨 Real companies use your actual name</span></span>,</p><br/>
+        <p>We detected <span class="sus-highlight">suspicious activity<span class="annotation">🚨 Creates fear to rush you into clicking</span></span> on your account. It has been <strong>temporarily limited</strong>.</p><br/>
+        <p>Verify your information <span class="sus-highlight">within 24 hours<span class="annotation">🚨 Artificial urgency — classic pressure tactic</span></span> or your account will be permanently suspended.</p><br/>
+        <span class="sus-highlight" style="display:inline-block;margin-top:8px">
+          <span class="red-btn">Verify My Account Now</span>
+          <span class="annotation" style="white-space:normal;min-width:220px">🚨 Link goes to paypa1-secure-verify.ru — NOT PayPal</span>
+        </span><br/><br/>
+        <p style="font-size:13px;color:var(--text3)"><span class="sus-highlight">PayPal Security Team<span class="annotation">🚨 No name, no contact info — real support includes these</span></span></p>
+      </div>
+      <div class="email-legend"><div class="legend-dot"></div><span>Hover over underlined red text to see why it's suspicious</span></div>
+    </div>
+  </div>
+  <div style="margin-top:48px" class="fade-up">
+    <div class="section-label">URL Inspector</div>
+    <div class="url-checker">
+      <h3>🔍 URL Phishing Checker</h3>
+      <p>Type a URL below (or click an example) to learn how to identify fake websites.</p>
+      <div class="url-input-row">
+        <input class="url-input" id="url-input" type="text" placeholder="e.g. paypa1-secure-login.com" spellcheck="false"/>
+        <button class="url-check-btn" onclick="checkURL()">Analyze URL</button>
+      </div>
+      <div class="url-examples">
+        <span class="url-chip" onclick="setURL('paypa1-secure.com')">paypa1-secure.com</span>
+        <span class="url-chip" onclick="setURL('google.com')">google.com</span>
+        <span class="url-chip" onclick="setURL('arnazon.com')">arnazon.com</span>
+        <span class="url-chip" onclick="setURL('netflix-account-verify.xyz')">netflix-account-verify.xyz</span>
+        <span class="url-chip" onclick="setURL('login.microsoft.com')">login.microsoft.com</span>
+        <span class="url-chip" onclick="setURL('secure-bankofamerica.phish.net')">secure-bankofamerica.phish.net</span>
+      </div>
+      <div class="url-result" id="url-result"></div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<section id="tactics">
+  <div class="section-label">Module 03</div>
+  <h2 class="section-title">Social Engineering <span>Tactics</span></h2>
+  <p class="section-intro">Attackers exploit human psychology — not technical vulnerabilities. Click each tactic to understand how it works.</p>
+  <div class="tactic-grid fade-up">
+    <div class="tactic" onclick="toggleTactic(this)">
+      <div class="tactic-num">01</div>
+      <div class="tactic-text"><h3>Urgency &amp; Fear</h3><p>"Act now or lose your account forever!"</p></div>
+      <div class="tactic-arrow">›</div>
+      <div class="tactic-detail">Attackers trigger panic so you skip your usual judgment. Phrases like "within 24 hours", "immediate action required", or "your account will be deleted" are designed to short-circuit your thinking. Real companies almost never demand instant action via email. If you feel rushed — slow down. That feeling IS the attack working on you.</div>
+    </div>
+    <div class="tactic" onclick="toggleTactic(this)">
+      <div class="tactic-num">02</div>
+      <div class="tactic-text"><h3>Authority Impersonation</h3><p>"This is the IT department. We need your password."</p></div>
+      <div class="tactic-arrow">›</div>
+      <div class="tactic-detail">People obey authority figures. Attackers impersonate banks, government agencies (IRS, police), tech giants (Microsoft, Apple), or even your own boss. We're conditioned to comply when someone in authority asks us something. Always verify by calling the organization directly using a number from their official website — never a number in the email.</div>
+    </div>
+    <div class="tactic" onclick="toggleTactic(this)">
+      <div class="tactic-num">03</div>
+      <div class="tactic-text"><h3>Pretexting</h3><p>Fabricating a believable backstory to gain trust.</p></div>
+      <div class="tactic-arrow">›</div>
+      <div class="tactic-detail">The attacker creates an elaborate fake scenario. Example: "Hi, I'm from IT. We noticed your computer has a virus and I need your login to fix it remotely." They may have researched you on LinkedIn to know your company, role, and your manager's name — making the story extremely convincing. Legitimate IT staff NEVER need your password.</div>
+    </div>
+    <div class="tactic" onclick="toggleTactic(this)">
+      <div class="tactic-num">04</div>
+      <div class="tactic-text"><h3>Baiting</h3><p>"You've won a free iPhone. Click to claim!"</p></div>
+      <div class="tactic-arrow">›</div>
+      <div class="tactic-detail">Exploits curiosity and greed. Attackers offer something appealing — a prize, free software, a coupon — to get you to click a link or plug in an infected USB. In workplaces, attackers leave USB drives labeled "Salary List 2024" in parking lots, knowing curious employees will plug them in. If it sounds too good to be true, it is.</div>
+    </div>
+    <div class="tactic" onclick="toggleTactic(this)">
+      <div class="tactic-num">05</div>
+      <div class="tactic-text"><h3>Quid Pro Quo</h3><p>Offering help in exchange for your information.</p></div>
+      <div class="tactic-arrow">›</div>
+      <div class="tactic-detail">"I'll fix your computer problem if you give me your password." Attackers pose as tech support, call random employees, and offer to solve a problem the employee didn't know they had. Grateful for help, the employee hands over credentials or installs remote access software. Always verify identity through official channels.</div>
+    </div>
+    <div class="tactic" onclick="toggleTactic(this)">
+      <div class="tactic-num">06</div>
+      <div class="tactic-text"><h3>Familiarity &amp; Trust</h3><p>"Your friend shared this photo with you."</p></div>
+      <div class="tactic-arrow">›</div>
+      <div class="tactic-detail">We trust messages from people we know. Attackers compromise one account then spam the victim's entire contact list. "Hey, check out this photo from last night!" — if you click, you're infected and the chain continues. Be suspicious of unexpected links even from friends — their account may have been hacked. Verify via a phone call before clicking.</div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<section id="examples">
+  <div class="section-label">Module 04</div>
+  <h2 class="section-title">Real-World <span>Examples</span></h2>
+  <p class="section-intro">Study these real phishing scenarios. Knowing the patterns helps you spot them instantly.</p>
+  <div class="example-tabs fade-up">
+    <button class="tab-btn active" onclick="showTab('bank',this)">🏦 Fake Bank Alert</button>
+    <button class="tab-btn" onclick="showTab('delivery',this)">📦 Fake Delivery</button>
+    <button class="tab-btn" onclick="showTab('google',this)">🔐 Fake Login Page</button>
+    <button class="tab-btn" onclick="showTab('ceo',this)">👔 CEO Fraud</button>
+  </div>
+  <div id="tab-bank" class="example-content active fade-up">
+    <div class="example-card">
+      <div class="example-card-header">📧 From: alerts@hdfc-secure-banking.net</div>
+      <div class="example-card-body">
+        <p style="font-size:15px;line-height:1.8;color:var(--text2)"><strong style="color:var(--text)">Subject: Your HDFC Bank account is on hold</strong><br/><br/>Dear Customer, We have placed a temporary hold on your account due to multiple failed login attempts. To unlock your account and prevent permanent suspension, verify your identity by clicking the link below.<br/><br/><span style="color:var(--blue);text-decoration:underline">http://hdfc-secure-banking.net/verify/unlock</span><br/><br/>Failure to verify within 12 hours will result in permanent account closure.</p>
+        <div class="red-flags"><h4>🚩 Red Flags</h4><div class="flag-list">
+          <div class="flag-item">Domain is hdfc-secure-banking.net — real HDFC domain is hdfcbank.com</div>
+          <div class="flag-item">Banks never ask you to verify via email link — they call or you use the app</div>
+          <div class="flag-item">12-hour ultimatum creates artificial urgency</div>
+          <div class="flag-item">Generic greeting "Dear Customer" — not your actual name</div>
+          <div class="flag-item">Threat of permanent closure designed to cause panic</div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+  <div id="tab-delivery" class="example-content">
+    <div class="example-card">
+      <div class="example-card-header">📱 SMS — Unknown Number</div>
+      <div class="example-card-body">
+        <div style="background:var(--bg3);border-radius:var(--radius);padding:20px;margin-bottom:20px;font-size:15px;line-height:1.8;color:var(--text2);border:1px solid var(--border)">
+          <strong style="color:var(--text)">FedEx:</strong> Your package #FX-94820 could not be delivered. A customs fee of ₹150 is required. Pay now: <span style="color:var(--blue);text-decoration:underline">fedex-india-delivery.com/pay</span> — Expires today.
+        </div>
+        <div class="red-flags"><h4>🚩 Red Flags</h4><div class="flag-list">
+          <div class="flag-item">URL is fedex-india-delivery.com — real FedEx site is fedex.com</div>
+          <div class="flag-item">You may not even have a package — sent to millions hoping someone is expecting a delivery</div>
+          <div class="flag-item">"Expires today" creates time pressure to prevent careful thinking</div>
+          <div class="flag-item">Legitimate courier fees are paid at the door — never via SMS links</div>
+          <div class="flag-item">Small amount (₹150) seems harmless — real goal is your full card details</div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+  <div id="tab-google" class="example-content">
+    <div class="example-card">
+      <div class="example-card-header">🌐 Fake Login Page — accounts.g00gle.com</div>
+      <div class="example-card-body">
+        <div style="background:#fff;border-radius:var(--radius);padding:24px;text-align:center;border:1px solid #ddd;margin-bottom:20px">
+          <div style="font-size:28px;margin-bottom:8px">G</div>
+          <div style="font-size:20px;color:#202124;font-family:sans-serif;margin-bottom:4px">Sign in</div>
+          <div style="font-size:14px;color:#5f6368;font-family:sans-serif;margin-bottom:20px">to continue to Gmail</div>
+          <input style="width:100%;max-width:300px;border:1px solid #dadce0;border-radius:4px;padding:12px;font-size:14px;color:#202124" placeholder="Email or phone" disabled/>
+          <br/><br/>
+          <div style="background:#1a73e8;color:#fff;padding:10px 24px;border-radius:4px;display:inline-block;font-size:14px;font-family:sans-serif">Next</div>
+          <div style="font-size:11px;color:var(--red);margin-top:16px;padding:8px;background:rgba(232,48,58,.08);border-radius:6px">⚠️ FAKE page example — URL is accounts.g00gle.com (zeros not letter o)</div>
+        </div>
+        <div class="red-flags"><h4>🚩 Red Flags</h4><div class="flag-list">
+          <div class="flag-item">URL uses zeros: g00gle.com instead of google.com — identical at a glance</div>
+          <div class="flag-item">Page perfectly copies Google's design — attackers screenshot real pages</div>
+          <div class="flag-item">Always check the FULL domain in the browser address bar before entering any password</div>
+          <div class="flag-item">Real Google login is always accounts.google.com — never any other domain</div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+  <div id="tab-ceo" class="example-content">
+    <div class="example-card">
+      <div class="example-card-header">📧 From: ceo.rajesh.kumar@company-corp.net</div>
+      <div class="example-card-body">
+        <p style="font-size:15px;line-height:1.8;color:var(--text2)"><strong style="color:var(--text)">Subject: Urgent — Confidential wire transfer needed</strong><br/><br/>Hi [Employee Name],<br/><br/>I'm currently in a board meeting and unavailable by phone. I need you to process an urgent wire transfer of ₹8,50,000 to a vendor account for a confidential acquisition. This must be done by 3 PM today. Do not discuss this with anyone as it is sensitive.<br/><br/>Wire to: Account No: 928374651 — IFSC: SBIN0001234<br/><br/>I'll explain everything after the meeting. Please confirm when done.<br/><br/>— Rajesh Kumar, CEO</p>
+        <div class="red-flags"><h4>🚩 Red Flags</h4><div class="flag-list">
+          <div class="flag-item">Email domain company-corp.net — different from your company's real domain</div>
+          <div class="flag-item">"Do not discuss with anyone" — isolates you so no one can stop the fraud</div>
+          <div class="flag-item">CEO conveniently unavailable by phone — prevents verification</div>
+          <div class="flag-item">Extreme urgency + large amount + secrecy = classic CEO fraud pattern</div>
+          <div class="flag-item">Legitimate wire transfers always go through proper financial approval — never just an email</div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<section id="protect">
+  <div class="section-label">Module 05</div>
+  <h2 class="section-title">How to <span>Protect Yourself</span></h2>
+  <p class="section-intro">Check off each practice as you implement it. These are your real-world defenses.</p>
+  <div class="check-progress fade-up">
+    <div class="check-progress-label">Your security score: <strong id="check-count">0</strong> / 10 completed</div>
+    <div class="check-progress-bar"><div class="check-progress-fill" id="check-fill"></div></div>
+  </div>
+  <div class="checklist fade-up">
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><div class="check-content"><h4>Enable Two-Factor Authentication (2FA)</h4><p>Even if attackers steal your password, they can't log in without the second factor. Use an authenticator app — not just SMS.</p></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><div class="check-content"><h4>Always check the URL before entering your password</h4><p>Look at the full domain in your address bar. Attackers use look-alike domains (paypa1.com, g00gle.com). The padlock alone doesn't mean it's safe.</p></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><div class="check-content"><h4>Never click links in unexpected emails or SMS</h4><p>If you get an email from your bank, open a new tab and type the URL manually. Never follow a link in the email no matter how legitimate it looks.</p></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><div class="check-content"><h4>Use a password manager</h4><p>Password managers auto-fill credentials only on the real website. On a fake phishing site, the manager won't fill in your password — saving you automatically.</p></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><div class="check-content"><h4>Verify unexpected requests through a different channel</h4><p>Got a suspicious email from your CEO or bank? Don't reply to it. Call the person directly using a number you already have — not one in the email.</p></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><div class="check-content"><h4>Hover over links before clicking</h4><p>On desktop, hover your mouse over any link to see the actual URL in the browser's status bar. If the destination doesn't match — don't click.</p></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><div class="check-content"><h4>Keep software and browser updated</h4><p>Attackers exploit outdated software. Browsers maintain lists of known phishing sites and warn you — but only if you're updated.</p></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><div class="check-content"><h4>Be skeptical of urgency and fear tactics</h4><p>The moment you feel rushed or scared by an email, treat it as a red flag. Slow down. Attackers engineer emotions to bypass your judgment.</p></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><div class="check-content"><h4>Report phishing emails — don't just delete them</h4><p>Gmail: three dots → Report phishing. Outlook: Report → Report phishing. You can also forward to reportphishing@apwg.org to help protect others.</p></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><div class="check-content"><h4>Use anti-phishing browser extensions</h4><p>Install Netcraft or enable Google Safe Browsing. These warn you before you visit known phishing sites — an extra safety net for when your guard is down.</p></div></div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<section id="tools">
+  <div class="section-label">Module 06</div>
+  <h2 class="section-title">Detection <span>Tools</span></h2>
+  <p class="section-intro">These free tools help you verify URLs, scan files, and analyze suspicious emails before you become a victim. Bookmark them all.</p>
+
+  <div class="section-label fade-up" style="margin-top:0">URL &amp; Website Scanners</div>
+  <div class="cards cards-2 fade-up" style="margin-top:16px;margin-bottom:40px">
+    <div class="card">
+      <div class="card-icon" style="background:rgba(232,48,58,.15);font-size:18px">🦠</div>
+      <h3>VirusTotal — virustotal.com</h3>
+      <p style="margin-bottom:10px">The gold standard. Scans URLs, files, IPs and domains with 70+ antivirus engines simultaneously. Paste a suspicious URL and see if any engine flags it as phishing or malware.</p>
+      <div style="background:var(--bg3);border-radius:8px;padding:12px 14px;font-size:13px;border:1px solid var(--border)">
+        <div style="color:var(--text2);margin-bottom:6px;font-weight:500">How to use:</div>
+        <div style="color:var(--text3);line-height:1.7">1. Go to <code style="color:var(--red);background:rgba(232,48,58,.08);padding:1px 6px;border-radius:4px">virustotal.com</code><br/>2. Paste URL or upload file<br/>3. Check the ratio — even 1/70 is worth investigating<br/>4. Click any engine result to see details</div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(39,174,96,.1);color:var(--green);border:1px solid rgba(39,174,96,.2)">URLs</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(39,174,96,.1);color:var(--green);border:1px solid rgba(39,174,96,.2)">Files</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(39,174,96,.1);color:var(--green);border:1px solid rgba(39,174,96,.2)">IP Addresses</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(39,174,96,.1);color:var(--green);border:1px solid rgba(39,174,gc,.2)">Domains</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(45,156,219,.1);color:var(--blue);border:1px solid rgba(45,156,219,.2)">Free</span>
+      </div>
+      <a href="https://www.virustotal.com" target="_blank" style="display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:13px;color:var(--red);text-decoration:none;border:1px solid var(--red-dim);padding:7px 14px;border-radius:8px;transition:.2s" onmouseover="this.style.background='rgba(232,48,58,.08)'" onmouseout="this.style.background=''">Open VirusTotal ↗</a>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(45,156,219,.12);font-size:18px">🔍</div>
+      <h3>URLScan.io — urlscan.io</h3>
+      <p style="margin-bottom:10px">Visits the suspicious URL in a sandboxed browser and takes screenshots, captures network traffic, and checks for malicious behaviour — without you ever opening it.</p>
+      <div style="background:var(--bg3);border-radius:8px;padding:12px 14px;font-size:13px;border:1px solid var(--border)">
+        <div style="color:var(--text2);margin-bottom:6px;font-weight:500">Why it's powerful:</div>
+        <div style="color:var(--text3);line-height:1.7">— Shows you a screenshot of the site<br/>— Lists all domains the page contacts<br/>— Detects redirects to phishing pages<br/>— Completely safe — you never visit the URL</div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(45,156,219,.1);color:var(--blue);border:1px solid rgba(45,156,219,.2)">Screenshot</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(45,156,219,.1);color:var(--blue);border:1px solid rgba(45,156,219,.2)">Network trace</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(45,156,219,.1);color:var(--blue);border:1px solid rgba(45,156,219,.2)">Safe sandbox</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(39,174,96,.1);color:var(--green);border:1px solid rgba(39,174,96,.2)">Free</span>
+      </div>
+      <a href="https://urlscan.io" target="_blank" style="display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:13px;color:var(--blue);text-decoration:none;border:1px solid rgba(45,156,219,.3);padding:7px 14px;border-radius:8px;transition:.2s" onmouseover="this.style.background='rgba(45,156,219,.08)'" onmouseout="this.style.background=''">Open URLScan.io ↗</a>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(245,166,35,.12);font-size:18px">🌐</div>
+      <h3>Google Safe Browsing — transparencyreport.google.com</h3>
+      <p style="margin-bottom:10px">Google's own database of unsafe websites. Checks if a URL is flagged in Google's real-time threat intelligence. The same database your Chrome browser uses to warn you.</p>
+      <div style="background:var(--bg3);border-radius:8px;padding:12px 14px;font-size:13px;border:1px solid var(--border)">
+        <div style="color:var(--text3);line-height:1.7">Visit: <code style="color:var(--amber);background:rgba(245,166,35,.08);padding:1px 6px;border-radius:4px">transparencyreport.google.com/safe-browsing/search</code><br/>Paste the URL → Instant result from Google's database</div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(245,166,35,.1);color:var(--amber);border:1px solid rgba(245,166,35,.2)">Google powered</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(39,174,96,.1);color:var(--green);border:1px solid rgba(39,174,96,.2)">Real-time</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(39,174,96,.1);color:var(--green);border:1px solid rgba(39,174,96,.2)">Free</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(155,89,182,.12);font-size:18px">🔗</div>
+      <h3>PhishTank — phishtank.com</h3>
+      <p style="margin-bottom:10px">A community-driven database of verified phishing URLs. Submitted and verified by real security researchers worldwide. Check if a suspicious link is already a known phishing site.</p>
+      <div style="background:var(--bg3);border-radius:8px;padding:12px 14px;font-size:13px;border:1px solid var(--border)">
+        <div style="color:var(--text3);line-height:1.7">— 5+ million phishing URLs in the database<br/>— Real-time verification by the community<br/>— Free API available for developers<br/>— You can also submit new phishing URLs</div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(155,89,182,.1);color:#9B59B6;border:1px solid rgba(155,89,182,.2)">Community verified</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(155,89,182,.1);color:#9B59B6;border:1px solid rgba(155,89,182,.2)">API available</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(39,174,96,.1);color:var(--green);border:1px solid rgba(39,174,96,.2)">Free</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label fade-up">File Scanning Tools</div>
+  <div class="cards cards-2 fade-up" style="margin-top:16px;margin-bottom:40px">
+    <div class="card">
+      <div class="card-icon" style="background:rgba(232,48,58,.15);font-size:18px">📁</div>
+      <h3>VirusTotal File Scan</h3>
+      <p style="margin-bottom:10px">Before opening any email attachment — especially .exe, .zip, .pdf, .docx, or .js files — upload it to VirusTotal first. 70+ engines scan it in seconds.</p>
+      <div style="background:var(--bg3);border-radius:8px;padding:12px 14px;font-size:13px;border:1px solid var(--border)">
+        <div style="color:var(--text2);margin-bottom:6px;font-weight:500">High-risk attachment types:</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
+          <code style="font-size:11px;background:rgba(232,48,58,.1);color:var(--red);padding:2px 8px;border-radius:4px">.exe</code>
+          <code style="font-size:11px;background:rgba(232,48,58,.1);color:var(--red);padding:2px 8px;border-radius:4px">.zip</code>
+          <code style="font-size:11px;background:rgba(245,166,35,.1);color:var(--amber);padding:2px 8px;border-radius:4px">.pdf</code>
+          <code style="font-size:11px;background:rgba(245,166,35,.1);color:var(--amber);padding:2px 8px;border-radius:4px">.docx</code>
+          <code style="font-size:11px;background:rgba(245,166,35,.1);color:var(--amber);padding:2px 8px;border-radius:4px">.xlsm</code>
+          <code style="font-size:11px;background:rgba(45,156,219,.1);color:var(--blue);padding:2px 8px;border-radius:4px">.js</code>
+          <code style="font-size:11px;background:rgba(45,156,219,.1);color:var(--blue);padding:2px 8px;border-radius:4px">.html</code>
+          <code style="font-size:11px;background:rgba(45,156,219,.1);color:var(--blue);padding:2px 8px;border-radius:4px">.iso</code>
+        </div>
+        <div style="margin-top:10px;color:var(--text3)">⚠ Never open an attachment from an unknown sender without scanning it first — even if it looks like a PDF invoice.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(39,174,96,.12);font-size:18px">🛡️</div>
+      <h3>Any.run — app.any.run</h3>
+      <p style="margin-bottom:10px">An interactive online sandbox. Upload a suspicious file and watch it execute in a safe virtual environment — see exactly what it does, what files it creates, and what network calls it makes.</p>
+      <div style="background:var(--bg3);border-radius:8px;padding:12px 14px;font-size:13px;border:1px solid var(--border)">
+        <div style="color:var(--text3);line-height:1.7">— Watch malware run in real time safely<br/>— See all registry changes and file writes<br/>— View DNS requests and network connections<br/>— Interactive: you can click inside the sandbox<br/>— Free tier available for public analysis</div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(39,174,96,.1);color:var(--green);border:1px solid rgba(39,174,96,.2)">Interactive sandbox</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(39,174,96,.1);color:var(--green);border:1px solid rgba(39,174,96,.2)">Behaviour analysis</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label fade-up">Email Analysis Tools</div>
+  <div class="cards cards-2 fade-up" style="margin-top:16px;margin-bottom:40px">
+    <div class="card">
+      <div class="card-icon" style="background:rgba(45,156,219,.12);font-size:18px">📧</div>
+      <h3>MXToolbox Email Header Analyzer</h3>
+      <p style="margin-bottom:10px">Paste the full email headers to reveal where the email really came from, whether it passed SPF/DKIM/DMARC authentication checks, and if it was relayed through suspicious servers.</p>
+      <div style="background:var(--bg3);border-radius:8px;padding:12px 14px;font-size:13px;border:1px solid var(--border)">
+        <div style="color:var(--text2);margin-bottom:8px;font-weight:500">How to get email headers:</div>
+        <div style="color:var(--text3);line-height:1.8">
+          <strong style="color:var(--text2)">Gmail:</strong> Open email → three dots → Show original<br/>
+          <strong style="color:var(--text2)">Outlook:</strong> File → Properties → Internet headers<br/>
+          <strong style="color:var(--text2)">Then:</strong> Copy all text → paste at <code style="color:var(--blue);background:rgba(45,156,219,.08);padding:1px 6px;border-radius:4px">mxtoolbox.com/EmailHeaders</code>
+        </div>
+      </div>
+      <div style="margin-top:12px;padding:10px 14px;background:rgba(39,174,96,.06);border:1px solid rgba(39,174,96,.15);border-radius:8px;font-size:13px;color:var(--text2)">
+        <strong style="color:var(--green)">What to look for:</strong> If SPF = FAIL or DMARC = FAIL, the email is almost certainly spoofed — the domain it claims to be from has rejected it as unauthorized.
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(245,166,35,.12);font-size:18px">🔬</div>
+      <h3>Google Admin Toolbox — Messageheader</h3>
+      <p style="margin-bottom:10px">Google's own email header analyzer. Paste email headers and it breaks down every hop the email took, shows you if authentication passed, and highlights suspicious routing.</p>
+      <div style="background:var(--bg3);border-radius:8px;padding:12px 14px;font-size:13px;border:1px solid var(--border)">
+        <div style="color:var(--text3);line-height:1.7">Visit: <code style="color:var(--amber);background:rgba(245,166,35,.08);padding:1px 6px;border-radius:4px">toolbox.googleapps.com/apps/messageheader</code><br/><br/>Checks: SPF · DKIM · DMARC · Delivery time · Relay hops</div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(245,166,35,.1);color:var(--amber);border:1px solid rgba(245,166,35,.2)">SPF check</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(245,166,35,.1);color:var(--amber);border:1px solid rgba(245,166,35,.2)">DKIM check</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(245,166,35,.1);color:var(--amber);border:1px solid rgba(245,166,35,.2)">DMARC check</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(39,174,96,.1);color:var(--green);border:1px solid rgba(39,174,96,.2)">Free</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(155,89,182,.12);font-size:18px">🕵️</div>
+      <h3>PhishTool — phishtool.com</h3>
+      <p style="margin-bottom:10px">Purpose-built for phishing email analysis. Upload a raw .eml file and it automatically extracts URLs, attachments, headers, and threat indicators — giving you a full forensic report.</p>
+      <div style="background:var(--bg3);border-radius:8px;padding:12px 14px;font-size:13px;border:1px solid var(--border)">
+        <div style="color:var(--text3);line-height:1.7">— Extracts and scans all embedded URLs<br/>— Analyses attachments automatically<br/>— Checks sender reputation<br/>— MITRE ATT&amp;CK technique mapping<br/>— Free community tier available</div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(155,89,182,.1);color:#9B59B6;border:1px solid rgba(155,89,182,.2)">Forensic report</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(155,89,182,.1);color:#9B59B6;border:1px solid rgba(155,89,182,.2)">.eml upload</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(39,174,96,.1);color:var(--green);border:1px solid rgba(39,174,96,.2)">Free tier</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(232,48,58,.15);font-size:18px">📨</div>
+      <h3>Mail-Tester &amp; DMARC Lookup</h3>
+      <p style="margin-bottom:10px">Two quick checks for email authentication: verify if a domain has proper SPF, DKIM, and DMARC records configured — the same records that prevent attackers from spoofing that domain.</p>
+      <div style="background:var(--bg3);border-radius:8px;padding:12px 14px;font-size:13px;border:1px solid var(--border)">
+        <div style="color:var(--text2);margin-bottom:8px;font-weight:500">Quick reference:</div>
+        <div style="color:var(--text3);line-height:1.8">
+          <strong style="color:var(--text2)">SPF</strong> — lists which servers can send email for a domain<br/>
+          <strong style="color:var(--text2)">DKIM</strong> — cryptographic signature proving the email wasn't tampered<br/>
+          <strong style="color:var(--text2)">DMARC</strong> — policy telling receivers what to do with failures<br/>
+          Check at: <code style="color:var(--red);background:rgba(232,48,58,.08);padding:1px 6px;border-radius:4px">dmarcanalyzer.com/spf/checker</code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label fade-up">Browser Extensions</div>
+  <div class="cards cards-3 fade-up" style="margin-top:16px">
+    <div class="card">
+      <div class="card-icon" style="background:rgba(39,174,96,.12);font-size:18px">🔰</div>
+      <h3>Netcraft Extension</h3>
+      <p>Blocks phishing sites in real time. Shows site risk rating, hosting country, and how long the site has been live. New domains (less than 30 days old) are flagged as suspicious automatically.</p>
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(39,174,96,.1);color:var(--green);border:1px solid rgba(39,174,96,.2)">Chrome</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(39,174,96,.1);color:var(--green);border:1px solid rgba(39,174,96,.2)">Firefox</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(39,174,96,.1);color:var(--green);border:1px solid rgba(39,174,96,.2)">Free</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(45,156,219,.12);font-size:18px">🛡️</div>
+      <h3>uBlock Origin</h3>
+      <p>Blocks ads, trackers, and malicious domains. Uses community-maintained blocklists that include known phishing and malware domains. Lightweight and highly effective — used by millions.</p>
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(45,156,219,.1);color:var(--blue);border:1px solid rgba(45,156,219,.2)">Chrome</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(45,156,219,.1);color:var(--blue);border:1px solid rgba(45,156,219,.2)">Firefox</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(39,174,96,.1);color:var(--green);border:1px solid rgba(39,174,96,.2)">Open source</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(245,166,35,.12);font-size:18px">🔑</div>
+      <h3>Bitwarden Password Manager</h3>
+      <p>Open-source password manager that only auto-fills your credentials on the exact domain they were saved for. On a phishing lookalike site, it won't fill anything — silently protecting you.</p>
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(245,166,35,.1);color:var(--amber);border:1px solid rgba(245,166,35,.2)">All browsers</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(245,166,35,.1);color:var(--amber);border:1px solid rgba(245,166,35,.2)">Mobile</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(39,174,96,.1);color:var(--green);border:1px solid rgba(39,174,96,.2)">Free + open source</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:40px;padding:24px 28px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);border-left:3px solid var(--amber)" class="fade-up">
+    <div style="font-size:14px;font-weight:700;color:var(--amber);margin-bottom:10px;font-family:var(--font-head);text-transform:uppercase;letter-spacing:.06em">Quick Decision Flow — What to do with a suspicious message</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;font-size:13px;color:var(--text2)">
+      <div style="background:var(--bg3);padding:12px 14px;border-radius:8px;border:1px solid var(--border)"><strong style="color:var(--text);display:block;margin-bottom:4px">Got a suspicious URL?</strong>→ Paste into VirusTotal + URLScan.io before clicking anything</div>
+      <div style="background:var(--bg3);padding:12px 14px;border-radius:8px;border:1px solid var(--border)"><strong style="color:var(--text);display:block;margin-bottom:4px">Got a suspicious email?</strong>→ Copy headers → MXToolbox or Google Messageheader</div>
+      <div style="background:var(--bg3);padding:12px 14px;border-radius:8px;border:1px solid var(--border)"><strong style="color:var(--text);display:block;margin-bottom:4px">Got a suspicious attachment?</strong>→ Upload to VirusTotal or Any.run before opening</div>
+      <div style="background:var(--bg3);padding:12px 14px;border-radius:8px;border:1px solid var(--border)"><strong style="color:var(--text);display:block;margin-bottom:4px">When in doubt?</strong>→ Don't click. Call the sender directly using a number you already know.</div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<section id="quiz">
+  <div class="section-label">Module 07</div>
+  <h2 class="section-title">Test Your <span>Knowledge</span></h2>
+  <p class="section-intro">Take the quiz to see how much you've learned. 10 questions covering everything in this training.</p>
+  <div class="quiz-box fade-up">
+    <div style="font-size:48px;margin-bottom:16px">🧠</div>
+    <h3>Phishing Awareness Quiz</h3>
+    <p>10 multiple-choice questions. See if you can score 10/10 — then share your result!</p>
+    <div class="quiz-questions-preview">
+      <div class="quiz-q"><span class="quiz-q-num">Q1</span><span>Which part of an email should you check FIRST to spot phishing?</span></div>
+      <div class="quiz-q"><span class="quiz-q-num">Q2</span><span>An email from your bank says "Verify in 24 hours or lose your account." What do you do?</span></div>
+      <div class="quiz-q"><span class="quiz-q-num">Q3</span><span>Which URL is suspicious? (a) google.com  (b) g00gle.com  (c) accounts.google.com</span></div>
+      <div class="quiz-q"><span class="quiz-q-num">Q4</span><span>What is "spear phishing"?</span></div>
+      <div class="quiz-q"><span class="quiz-q-num">Q5</span><span>A padlock (🔒) in the browser means the website is definitely safe. True or False?</span></div>
+      <div class="quiz-q"><span class="quiz-q-num">Q6</span><span>You get an SMS saying your FedEx parcel needs a ₹100 fee. What is the safest action?</span></div>
+      <div class="quiz-q"><span class="quiz-q-num">Q7</span><span>What is the BEST defense against phishing stealing your password?</span></div>
+      <div class="quiz-q"><span class="quiz-q-num">Q8</span><span>Your CEO emails asking for an urgent secret wire transfer. You should...</span></div>
+      <div class="quiz-q"><span class="quiz-q-num">Q9</span><span>What is "pretexting" in social engineering?</span></div>
+      <div class="quiz-q"><span class="quiz-q-num">Q10</span><span>Where should you report a phishing email in Gmail?</span></div>
+    </div>
+    <a class="quiz-link" href="https://forms.google.com" target="_blank">
+      Open Quiz on Google Forms
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
+    </a>
+    <p style="font-size:12px;color:var(--text3);margin-top:16px">Replace the link above with your actual Google Forms URL after creating it</p>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<footer>
+  <div class="footer-links">
+    <a href="#what-is">What is Phishing</a>
+    <a href="#recognize">Recognize It</a>
+    <a href="#tactics">Tactics</a>
+    <a href="#examples">Examples</a>
+    <a href="#protect">Protect Yourself</a>
+    <a href="#quiz">Quiz</a>
+    <a href="https://github.com/YOUR_USERNAME/CodeAlpha_PhishingAwareness" target="_blank">GitHub ↗</a>
+  </div>
+  <p>Built by <strong>Your Name</strong> · CodeAlpha Cybersecurity Internship · <strong>Task 2: Phishing Awareness Training</strong></p>
+  <p style="margin-top:8px">For educational purposes only. Always practice cybersecurity responsibly.</p>
+</footer>
+
+<script>
+window.addEventListener('scroll',()=>{
+  const h=document.documentElement;
+  const pct=(h.scrollTop||document.body.scrollTop)/((h.scrollHeight||document.body.scrollHeight)-h.clientHeight)*100;
+  document.getElementById('progress-bar').style.width=pct+'%';
+});
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});},{threshold:.12});
+document.querySelectorAll('.fade-up').forEach(el=>obs.observe(el));
+function toggleTactic(el){
+  const detail=el.querySelector('.tactic-detail');
+  const isOpen=el.classList.contains('open');
+  document.querySelectorAll('.tactic').forEach(t=>{t.classList.remove('open');t.querySelector('.tactic-detail').classList.remove('open');});
+  if(!isOpen){el.classList.add('open');detail.classList.add('open');}
+}
+function showTab(id,btn){
+  document.querySelectorAll('.example-content').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+function toggleCheck(el){
+  el.classList.toggle('checked');
+  const total=document.querySelectorAll('.check-item').length;
+  const done=document.querySelectorAll('.check-item.checked').length;
+  document.getElementById('check-count').textContent=done;
+  document.getElementById('check-fill').style.width=(done/total*100)+'%';
+}
+function setURL(url){document.getElementById('url-input').value=url;checkURL();}
+function checkURL(){
+  const raw=(document.getElementById('url-input').value||'').trim().toLowerCase();
+  const res=document.getElementById('url-result');
+  if(!raw){res.style.display='none';return;}
+  const url=raw.replace(/^https?:\/\//,'');
+  const domain=url.split('/')[0];
+  const safeDomains=['google.com','accounts.google.com','login.microsoft.com','microsoft.com','apple.com','github.com','amazon.com','paypal.com','hdfcbank.com','sbi.co.in','icicibank.com'];
+  const signals=[];
+  const lookalikes={'paypa1':'paypal','arnazon':'amazon','g00gle':'google','micros0ft':'microsoft','faceb00k':'facebook','1nstagram':'instagram','netfl1x':'netflix','app1e':'apple'};
+  for(const[fake,real]of Object.entries(lookalikes)){if(domain.includes(fake))signals.push('Domain contains "'+fake+'" — lookalike of "'+real+'"');}
+  if(domain.split('.').length>3)signals.push('Too many subdomains — attackers hide the real domain at the end');
+  ['.xyz','.tk','.ml','.ga','.cf','.ru','.pw','.top','.click'].forEach(t=>{if(domain.endsWith(t))signals.push('Suspicious TLD "'+t+'" — commonly used in phishing');});
+  if(url.includes('verify')||url.includes('secure-')||url.includes('account-'))signals.push('URL contains suspicious keywords: verify / secure / account');
+  if(url.includes('login')&&!safeDomains.some(s=>domain===s))signals.push('Login page on an untrusted domain');
+  if(/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/.test(domain))signals.push('IP address used instead of domain name — very suspicious');
+  const isSafe=safeDomains.some(s=>domain===s);
+  if(isSafe&&signals.length===0){
+    res.className='url-result safe';res.style.display='block';
+    res.innerHTML='<div class="result-title">✅ Looks Legitimate</div><strong>'+domain+'</strong> is a known trusted domain. Always verify the full URL matches exactly.';
+  }else if(signals.length===0){
+    res.className='url-result warn';res.style.display='block';
+    res.innerHTML='<div class="result-title">⚠️ Unknown Domain</div>No obvious phishing signals, but <strong>'+domain+'</strong> is not a recognized trusted domain. Proceed with caution.';
+  }else{
+    res.className='url-result danger';res.style.display='block';
+    res.innerHTML='<div class="result-title">🚨 Suspicious URL — '+signals.length+' red flag'+(signals.length>1?'s':'')+' found</div><ul style="margin-top:10px;padding-left:18px;line-height:2">'+signals.map(s=>'<li>'+s+'</li>').join('')+'</ul><div style="margin-top:10px;padding:10px;background:rgba(232,48,58,.1);border-radius:6px"><strong>Do NOT enter any personal information on this site.</strong></div>';
+  }
+}
+document.getElementById('url-input').addEventListener('keydown',e=>{if(e.key==='Enter')checkURL();});
+</script>
+</body>
+</html>
